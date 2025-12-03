@@ -1,0 +1,94 @@
+<div class="flex flex-col items-center justify-center h-screen gap-4 bg-gray-50">
+  <div class="w-full max-w-md p-8 bg-white rounded-lg shadow-md">
+    <div class="flex justify-center w-full">
+      <img src="icono.png" alt="icono" width="100">
+    </div>
+    <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Iniciar Sesión</h1>
+    
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+      
+      <!-- Campo Email -->
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium text-gray-700">
+          Correo Electrónico
+        </label>
+        <input 
+          id="email"
+          type="email" 
+          formControlName="email"
+          placeholder="correo@ejemplo.com" 
+          class="p-3 border rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [class.border-red-500]="(email.invalid && (email.dirty || email.touched || submitted))"
+          [class.border-gray-300]="!(email.invalid && (email.dirty || email.touched || submitted))"
+        >
+        @if (email.invalid && (email.dirty || email.touched || submitted)) {
+          <span class="text-red-500 text-sm flex items-center gap-1">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            {{ getEmailError() }}
+          </span>
+        }
+      </div>
+
+      <!-- Campo Password -->
+      <div class="flex flex-col gap-2">
+        <label for="password" class="text-sm font-medium text-gray-700">
+          Contraseña
+        </label>
+        <input 
+          id="password"
+          type="password" 
+          formControlName="password"
+          placeholder="••••••••" 
+          class="p-3 border rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [class.border-red-500]="(password.invalid && (password.dirty || password.touched || submitted))"
+          [class.border-gray-300]="!(password.invalid && (password.dirty || password.touched || submitted))"
+        >
+        @if (password.invalid && (password.dirty || password.touched || submitted)) {
+          <span class="text-red-500 text-sm flex items-center gap-1">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            {{ getPasswordError() }}
+          </span>
+        }
+      </div>
+
+      <!-- Mensaje de error general del servidor -->
+      @if (errorMessage) {
+        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-start gap-2">
+          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+          </svg>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <!-- Botón Submit -->
+      <button 
+        type="submit" 
+        [disabled]="isLoading"
+        class="bg-blue-600 text-white p-3 rounded-lg font-medium hover:bg-blue-700 transition-colors duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+      >
+        @if (isLoading) {
+          <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span>Iniciando sesión...</span>
+        } @else {
+          <span>Iniciar Sesión</span>
+        }
+      </button>
+
+      @if (false) {
+        <div class="text-xs text-gray-500 mt-2 p-3 bg-gray-50 rounded border border-gray-200">
+          <p><strong>Estado:</strong> {{ loginForm.valid ? 'Válido ✓' : 'Inválido ✗' }}</p>
+          <p><strong>Touched:</strong> {{ loginForm.touched ? 'Sí' : 'No' }}</p>
+          <p><strong>Dirty:</strong> {{ loginForm.dirty ? 'Sí' : 'No' }}</p>
+        </div>
+      }
+    </form>
+  </div>
+</div>

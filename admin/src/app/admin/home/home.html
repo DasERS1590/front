@@ -1,0 +1,106 @@
+<div class="min-h-screen p-4 space-y-6">
+    <!-- Bienvenida -->
+    <div class="text-center space-y-6 max-w-4xl mx-auto py-12 px-6 sm:px-12 rounded-xl shadow-lg border-2 border-gray-300 backdrop-blur-sm bg-white/10 transform transition duration-500 hover:scale-[1.02]">
+        
+        <p class="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-orange-400 drop-shadow-sm pb-4">
+            ¡Bienvenido a tu Espacio!
+        </p>
+
+        <h1 class="text-7xl sm:text-8xl font-serif font-extrabold tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-600 leading-none drop-shadow-lg">
+            KARBÓN
+        </h1>
+        
+        <div class="inline-block px-6 py-2 bg-red-600 border-2 border-white rounded-lg shadow-md">
+            <p class="text-3xl sm:text-4xl font-sans font-bold uppercase tracking-widest text-white drop-shadow-sm">
+                GASTRO-BAR
+            </p>
+        </div>
+
+        <p class="text-gray-800 text-lg sm:text-xl pt-4 drop-shadow-sm">
+            Donde el fuego se encuentra con el sabor. Descubre nuestra fusión de alta cocina y el ambiente más vibrante.
+        </p>
+    </div>
+
+    <!-- Notificaciones de Stock Bajo -->
+    <div class="max-w-6xl mx-auto" *ngIf="!loading && lowStockProducts.length > 0">
+        <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl shadow-lg border-2 border-red-200 p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-3xl">⚠️</span>
+                <h2 class="text-2xl font-bold text-red-700">
+                    Alertas de Stock Bajo
+                </h2>
+                <span class="ml-auto bg-red-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    {{ lowStockProducts.length }} producto{{ lowStockProducts.length !== 1 ? 's' : '' }}
+                </span>
+            </div>
+
+            <p class="text-gray-700 mb-4">
+                Los siguientes productos activos tienen stock bajo o agotado. Se recomienda realizar un pedido pronto.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div *ngFor="let product of lowStockProducts" 
+                     class="bg-white rounded-lg p-4 shadow-md border-l-4 hover:shadow-lg transition-shadow"
+                     [ngClass]="{
+                       'border-red-500': product.stock === 0,
+                       'border-orange-500': product.stock > 0 && product.stock <= 5,
+                       'border-yellow-500': product.stock > 5
+                     }">
+                    
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-800 text-lg">{{ product.name }}</h3>
+                            <p class="text-sm text-gray-500">{{ product.barcode }}</p>
+                        </div>
+                        <span class="text-2xl">{{ getStockIcon(product.stock) }}</span>
+                    </div>
+
+                    <div class="space-y-1 text-sm">
+                        <p class="text-gray-600">
+                            <span class="font-semibold">Categoría:</span> {{ product.category.name }}
+                        </p>
+                        <p class="text-gray-600">
+                            <span class="font-semibold">Proveedor:</span> {{ product.provider.name }}
+                        </p>
+                        <p [ngClass]="getStockClass(product.stock)" class="text-lg pt-2">
+                            <span class="font-bold">Stock:</span> {{ product.stock }} unidades
+                            <span *ngIf="product.stock === 0" class="block text-sm mt-1">¡AGOTADO!</span>
+                        </p>
+                    </div>
+
+                    <a [routerLink]="['/admin/product/product-detail', product.id]" 
+                       class="mt-3 block text-center bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg text-sm font-semibold transition-colors">
+                        Ver Producto
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-center">
+                <a routerLink="/admin/purchase" 
+                   class="bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                    <span>🛒</span>
+                    Ir a Compras
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje cuando no hay alertas -->
+    <div class="max-w-6xl mx-auto" *ngIf="!loading && lowStockProducts.length === 0">
+        <div class="bg-green-50 rounded-xl shadow-lg border-2 border-green-200 p-6 text-center">
+            <span class="text-5xl mb-3 block">✅</span>
+            <h3 class="text-xl font-bold text-green-700 mb-2">
+                ¡Todo en orden!
+            </h3>
+            <p class="text-gray-700">
+                No hay productos activos con stock bajo en este momento.
+            </p>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="max-w-6xl mx-auto text-center py-12" *ngIf="loading">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+        <p class="mt-4 text-gray-600">Cargando alertas de stock...</p>
+    </div>
+</div>

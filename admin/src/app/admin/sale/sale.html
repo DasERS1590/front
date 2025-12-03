@@ -1,0 +1,106 @@
+<div class="sale-container">
+  <div class="header">
+    <h1>Historial de Ventas</h1>
+    <button class="btn-primary" (click)="openModal()">+ Nuevo Venta</button>
+  </div>
+
+  <div class="table-container" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Descripción</th>
+          <th>Total</th>
+          <th>Fecha</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sale of sales">
+          <td>{{ sale.id }}</td>
+          <td>{{ sale.description }}</td>
+          <td>${{ sale.total.toFixed(2) }}</td>
+          <td>{{ sale.createdAt | date:'short' }}</td>
+          <td>
+            <button class="btn-info" (click)="viewDetails(sale)">Ver Detalles</button>
+            <button class="btn-danger" (click)="deleteSale(sale.id)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button [disabled]="currentPage === 1" (click)="prevPage()">Anterior</button>
+      <span>Página {{ currentPage }} de {{ totalPages }}</span>
+      <button [disabled]="currentPage === totalPages" (click)="nextPage()">Siguiente</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">Cargando...</div>
+
+  <!-- Modal Crear Venta -->
+  <div class="modal" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h2>Nuevo Venta</h2>
+      
+      <div class="form-group">
+        <label>Descripción:</label>
+        <input type="text" [(ngModel)]="newSale.description" placeholder="Ej: Venta al por mayor">
+      </div>
+
+      <h3>Productos (el precio se obtiene automáticamente)</h3>
+      <div *ngFor="let detail of newSale.details; let i = index" class="detail-row">
+        <select [(ngModel)]="detail.productId" [ngModelOptions]="{standalone: true}">
+          <option [ngValue]="0">Seleccione producto</option>
+          <option *ngFor="let product of products" [ngValue]="product.id">
+            {{ product.name }} - Stock: {{ product.stock }} - Precio: ${{ product.price }}
+          </option>
+        </select>
+        <input type="number" [(ngModel)]="detail.quantity" placeholder="Cantidad" min="0.01" step="0.01" required>
+        <button class="btn-danger" (click)="removeDetail(i)" *ngIf="newSale.details.length > 1">✕</button>
+      </div>
+
+      <button class="btn-secondary" (click)="addDetail()">+ Agregar Producto</button>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">Cancelar</button>
+        <button class="btn-primary" (click)="createSale()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ver Detalles -->
+  <div class="modal" *ngIf="showDetailModal" (click)="closeDetailModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h2>Detalles del Venta</h2>
+      
+      <p><strong>Descripción:</strong> {{ selectedSale?.description }}</p>
+      <p><strong>Total:</strong> ${{ (selectedSale?.total ?? 0).toFixed(2) }}</p>
+      <p><strong>Fecha:</strong> {{ selectedSale?.createdAt | date:'short' }}</p>
+
+      <h3>Productos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Coste</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let detail of selectedSale?.details">
+            <td>{{ detail.product.name }}</td>
+            <td>{{ detail.quantity }}</td>
+            <td>${{ detail.price.toFixed(2) }}</td>
+            <td>${{ detail.subtotal.toFixed(2) }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="modal-actions">
+        <button class="btn-primary" (click)="closeDetailModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

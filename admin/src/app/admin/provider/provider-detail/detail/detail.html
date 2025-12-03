@@ -1,0 +1,216 @@
+<div>
+  @if (errorMessage) {
+  <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg relative">
+    <button class="absolute top-2 right-2 text-red-600 hover:text-red-800 font-bold" (click)="closeError()">
+      ×
+    </button>
+    <p class="text-red-700 text-sm">{{ errorMessage }}</p>
+  </div>
+  }
+
+  @if (successMessage) {
+  <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg relative">
+    <button class="absolute top-2 right-2 text-green-600 hover:text-green-800 font-bold" (click)="closeSuccess()">
+      ×
+    </button>
+    <p class="text-green-700 text-sm">{{ successMessage }}</p>
+  </div>
+  }
+
+  <!-- Loading -->
+  @if (isLoading && !provider) {
+  <div class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+      <p class="mt-4 text-gray-600">Cargando proveedor...</p>
+    </div>
+  </div>
+  }
+
+  <!-- Contenido principal -->
+  @if (!isLoading || provider) {
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Columna izquierda: Información destacada -->
+    <div class="lg:col-span-1 space-y-4">
+      <!-- Card de Información de Contacto -->
+      <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          📞 Información de Contacto
+        </h3>
+        @if (provider) {
+        <div class="space-y-4">
+          <!-- Email -->
+          <div class="p-3 bg-blue-50 rounded-lg">
+            <div class="text-xs text-gray-600 mb-1">📧 Email</div>
+            <a [href]="'mailto:' + provider.email" class="font-medium text-blue-600 hover:text-blue-700 break-all">
+              {{ provider.email }}
+            </a>
+          </div>
+
+          <!-- Teléfono -->
+          <div class="p-3 bg-green-50 rounded-lg">
+            <div class="text-xs text-gray-600 mb-1">📱 Teléfono</div>
+            <a [href]="'tel:' + provider.phone" class="font-medium text-green-600 hover:text-green-700 text-lg">
+              {{ provider.phone }}
+            </a>
+          </div>
+
+          <!-- Dirección -->
+          <div class="p-3 bg-orange-50 rounded-lg">
+            <div class="text-xs text-gray-600 mb-1">📍 Dirección</div>
+            <p class="font-medium text-gray-800">{{ provider.address }}</p>
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Card de Información del Sistema -->
+      <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          🔧 Información del Sistema
+        </h3>
+        @if (provider) {
+        <div class="space-y-3 text-sm">
+          <div>
+            <div class="text-gray-600 mb-1">ID del proveedor:</div>
+            <div class="font-mono font-semibold text-gray-800 bg-gray-50 px-2 py-1 rounded">
+              #{{ provider.id }}
+            </div>
+          </div>
+          <div class="pt-2 border-t">
+            <div class="text-gray-600 mb-1">Registrado el:</div>
+            <div class="text-gray-800">{{ providerForm.get('createdAt')?.value }}</div>
+          </div>
+          <div class="pt-2 border-t">
+            <div class="text-gray-600 mb-1">Última actualización:</div>
+            <div class="text-gray-800">{{ providerForm.get('updatedAt')?.value }}</div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <!-- Columna derecha: Formulario de edición -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Editar Proveedor</h2>
+
+        <form [formGroup]="providerForm" (ngSubmit)="onSubmit()" class="space-y-5">
+          <!-- Nombre completo (full width) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Nombre del proveedor / Empresa
+            </label>
+            <input type="text" formControlName="name" placeholder="Ej: Distribuidora ABC S.A."
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent" />
+            @if (providerForm.get('name')?.touched && providerForm.get('name')?.invalid) {
+            <div class="text-red-500 text-xs mt-1">
+              El nombre es obligatorio (mínimo 3 caracteres, máximo 50).
+            </div>
+            }
+          </div>
+
+          <!-- Grid de Email y Teléfono -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Email -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                📧 Correo electrónico
+              </label>
+              <input type="email" formControlName="email" placeholder="ejemplo@empresa.com"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent" />
+              @if (providerForm.get('email')?.touched && providerForm.get('email')?.invalid) {
+              <div class="text-red-500 text-xs mt-1">
+                @if (providerForm.get('email')?.errors?.['required']) { El email es obligatorio. }
+                @if (providerForm.get('email')?.errors?.['email']) { Ingresa un email válido. }
+              </div>
+              } @if (providerForm.get('email')?.valid && providerForm.get('email')?.value) {
+              <div class="text-green-600 text-xs mt-1 flex items-center gap-1">✓ Email válido</div>
+              }
+            </div>
+
+            <!-- Teléfono -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                📱 Teléfono (10 dígitos)
+              </label>
+              <input type="tel" formControlName="phone" placeholder="1234567890" maxlength="10"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent" />
+              @if (providerForm.get('phone')?.touched && providerForm.get('phone')?.invalid) {
+              <div class="text-red-500 text-xs mt-1">
+                @if (providerForm.get('phone')?.errors?.['required']) { El teléfono es obligatorio.
+                } @if (providerForm.get('phone')?.errors?.['pattern']) { Debe contener exactamente
+                10 dígitos numéricos. }
+              </div>
+              } @if (providerForm.get('phone')?.valid && providerForm.get('phone')?.value) {
+              <div class="text-green-600 text-xs mt-1 flex items-center gap-1">
+                ✓ Teléfono válido
+              </div>
+              }
+            </div>
+          </div>
+
+          <!-- Dirección completa (full width) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              📍 Dirección completa
+            </label>
+            <textarea formControlName="address" placeholder="Calle, número, colonia, ciudad, estado, código postal..."
+              rows="3"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none"></textarea>
+            @if (providerForm.get('address')?.touched && providerForm.get('address')?.invalid) {
+            <div class="text-red-500 text-xs mt-1">
+              La dirección es obligatoria (mínimo 3 caracteres, máximo 100).
+            </div>
+            }
+          </div>
+
+          <!-- Información de solo lectura -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t">
+            <!-- Fecha de creación -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                📅 Fecha de registro
+              </label>
+              <input type="text" formControlName="createdAt" readonly
+                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-gray-50 text-gray-600 cursor-not-allowed" />
+            </div>
+
+            <!-- Fecha de modificación -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                🔄 Última modificación
+              </label>
+              <input type="text" formControlName="updatedAt" readonly
+                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-gray-50 text-gray-600 cursor-not-allowed" />
+            </div>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-6 border-t">
+            @if (isLoading) {
+            <button type="button" disabled
+              class="flex-1 px-6 py-3 bg-gray-400 text-white rounded-lg cursor-not-allowed font-medium">
+              Guardando cambios...
+            </button>
+            } @else {
+            <button type="submit" [disabled]="providerForm.invalid"
+              class="flex-1 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors">
+              💾 Guardar cambios
+            </button>
+            }
+          </div>
+
+          <!-- Nota informativa -->
+          <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <p class="text-xs text-blue-700">
+              💡 <strong>Tip:</strong> Mantén actualizada la información de contacto para facilitar
+              la comunicación con tus proveedores.
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  }
+</div>

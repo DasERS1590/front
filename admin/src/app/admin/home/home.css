@@ -1,0 +1,35 @@
+/* Animación para las tarjetas de productos */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.grid > div {
+  animation: slideIn 0.5s ease-out;
+}
+
+/* Pulso para alertas críticas */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.border-red-500 {
+  animation: pulse 2s infinite;
+}
+
+/* Hover effects */
+.bg-white:hover {
+  transform: translateY(-2px);
+  transition: all 0.3s ease;
+}
